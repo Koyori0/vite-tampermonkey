@@ -1,0 +1,34 @@
+{
+  "name": "vite-tampermonkey",
+  "version": "1.0.0",
+  "description": "Vite plugin for Tampermonkey / userscript builds",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts --format esm,cjs --dts --clean",
+    "prepublishOnly": "npm run build"
+  },
+  "peerDependencies": {
+    "vite": "^8.0.0"
+  },
+  "license": "MIT",
+  "author": "koyori",
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsup": "^8.5.1",
+    "typescript": "^5.7.0",
+    "vite": "^8.0.0"
+  }
+}
