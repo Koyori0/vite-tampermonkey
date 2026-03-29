@@ -108,6 +108,7 @@ export function tampermonkeyPlugin(
      * @param bundle 打包
      */
     generateBundle(_, bundle) {
+      builder.resetBundleAccumulators();
       // 先处理一次css代码
       for (const key of Object.keys(bundle)) {
         const file = bundle[key];

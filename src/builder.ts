@@ -1,19 +1,19 @@
-import crypto from 'crypto';
-import fs from 'fs';
-import type { ExternalResource, TampermonkeyMeta } from './types';
+import crypto from "crypto";
+import fs from "fs";
+import type { ExternalResource, TampermonkeyMeta } from "./types";
 /**
  * 元数据构造器
  */
 export class TampermonkeyMetaBuilder {
-  private lines: string[] = ['// ==UserScript=='];
+  private lines: string[] = ["// ==UserScript=="];
 
   add(key: string, value?: string | string[] | boolean) {
     if (value == null) return this;
 
-    if (key === 'icon') {
+    if (key === "icon") {
       // 判断是否是本地文件
-      if (typeof value === 'string' && !value.startsWith('http')) {
-        const iconBase64 = fs.readFileSync(value as string, 'base64');
+      if (typeof value === "string" && !value.startsWith("http")) {
+        const iconBase64 = fs.readFileSync(value as string, "base64");
         value = `data:image/png;base64,${iconBase64}`;
       }
     }
@@ -22,7 +22,7 @@ export class TampermonkeyMetaBuilder {
       const set = new Set(value);
       set.forEach((v) => this.push(key, v));
     } else {
-      this.push(key, value === true ? '' : String(value));
+      this.push(key, value === true ? "" : String(value));
     }
 
     return this;
@@ -32,12 +32,12 @@ export class TampermonkeyMetaBuilder {
     if (!record) return this;
 
     for (const [k, v] of Object.entries(record)) {
-      const key = k.replace(/([A-Z])/g, '-$1').toLowerCase();
+      const key = k.replace(/([A-Z])/g, "-$1").toLowerCase();
 
       if (Array.isArray(v)) {
         v.forEach((val) => this.push(key, String(val)));
       } else {
-        this.push(key, v === true ? '' : String(v));
+        this.push(key, v === true ? "" : String(v));
       }
     }
 
@@ -45,13 +45,12 @@ export class TampermonkeyMetaBuilder {
   }
 
   private push(key: string, value: string) {
-    const spacing = ' '.repeat(Math.max(1, 12 - key.length));
+    const spacing = " ".repeat(Math.max(1, 12 - key.length));
     this.lines.push(`// @${key}${spacing}${value}`.trimEnd());
   }
 
   build() {
-    
-    return [...this.lines, '// ==/UserScript==', ''].join('\n');
+    return [...this.lines, "// ==/UserScript==", ""].join("\n");
   }
 }
 
@@ -61,8 +60,8 @@ type _ExternalResource = {
 };
 
 export class TampermonkeyBuilder {
-  private cssCode: string = '';
-  private jsCode: string = '';
+  private cssCode: string = "";
+  private jsCode: string = "";
   private meta: TampermonkeyMeta = {};
   private external?: ExternalResource;
   private externalResources: _ExternalResource[] = [];
@@ -71,7 +70,14 @@ export class TampermonkeyBuilder {
     this.meta = meta;
     this.external = external;
     this.externalResources = this.getExternalResources();
-    this.addCode('var global = window;\n');
+    this.addCode("var global = window;\n");
+  }
+
+  /** 每次 generateBundle 前调用，避免多次构建时 js/css 累积重复 */
+  resetBundleAccumulators() {
+    this.cssCode = "";
+    this.jsCode = "";
+    this.addCode("var global = window;\n");
   }
   /**
    * 添加CSS代码
@@ -79,9 +85,9 @@ export class TampermonkeyBuilder {
    */
   addCss(source: any) {
     this.cssCode +=
-      typeof source === 'string'
+      typeof source === "string"
         ? source
-        : Buffer.from(source).toString('utf8');
+        : Buffer.from(source).toString("utf8");
   }
 
   /**
@@ -94,7 +100,7 @@ export class TampermonkeyBuilder {
 
   private getGrant() {
     let grant = this.meta.grant ?? [];
-    if (typeof grant === 'string') {
+    if (typeof grant === "string") {
       grant = [grant];
     }
     return grant;
@@ -107,9 +113,9 @@ export class TampermonkeyBuilder {
     return externalResources.map((resource) => {
       // md5(resource)
       const md5 = crypto
-        .createHash('md5')
+        .createHash("md5")
         .update(resource)
-        .digest('hex')
+        .digest("hex")
         .substring(0, 8);
       return {
         name: md5,
@@ -124,11 +130,11 @@ export class TampermonkeyBuilder {
     const grant = this.getGrant();
 
     if (this.cssCode.trim().length > 0) {
-      grant.push('GM_addStyle');
+      grant.push("GM_addStyle");
     }
 
     if (this.externalResources.length > 0 && !isDev) {
-      grant.push('GM_getResourceText');
+      grant.push("GM_getResourceText");
     }
     const requires = [
       ...(this.meta.require ?? []),
@@ -147,31 +153,31 @@ export class TampermonkeyBuilder {
     ];
 
     return new TampermonkeyMetaBuilder()
-      .add('name', name)
-      .add('namespace', this.meta.namespace)
-      .add('version', this.meta.version)
-      .add('description', this.meta.description)
-      .add('author', this.meta.author)
-      .add('match', this.meta.match)
-      .add('include', this.meta.include)
-      .add('grant', this.meta.grant)
-      .add('run-at', this.meta.runAt)
-      .add('icon', this.meta.icon)
-      .add('require', requires)
-      .add('resource', resources)
+      .add("name", name)
+      .add("namespace", this.meta.namespace)
+      .add("version", this.meta.version)
+      .add("description", this.meta.description)
+      .add("author", this.meta.author)
+      .add("match", this.meta.match)
+      .add("include", this.meta.include)
+      .add("grant", this.meta.grant)
+      .add("run-at", this.meta.runAt)
+      .add("icon", this.meta.icon)
+      .add("require", requires)
+      .add("resource", resources)
       .addRecord(this.meta.extra)
-      .add('license', this.meta.license)
-      .add('downloadUrl', this.meta.downloadUrl)
-      .add('updateUrl', this.meta.updateUrl)
+      .add("license", this.meta.license)
+      .add("downloadUrl", this.meta.downloadUrl)
+      .add("updateUrl", this.meta.updateUrl)
       .build();
   }
 
   build(isDev: boolean = false) {
-    const header = !isDev ? this.buildHeader(isDev) : '';
+    const header = !isDev ? this.buildHeader(isDev) : "";
 
     if (!isDev) {
       this.externalResources.forEach((resource) => {
-        if (resource.url.endsWith('.css')) {
+        if (resource.url.endsWith(".css")) {
           this.jsCode =
             'GM_addStyle(GM_getResourceText("' +
             resource.name +
@@ -180,8 +186,12 @@ export class TampermonkeyBuilder {
         }
       });
     }
+    const cssCode =
+      this.cssCode.trim().length > 0
+        ? `GM_addStyle(${JSON.stringify(this.cssCode)});`
+        : "";
 
-    const code = `${header}\nGM_addStyle(${JSON.stringify(this.cssCode)});\n${this.jsCode}`;
+    const code = `${header}\n${cssCode}\n${this.jsCode}`;
     return code;
   }
 }
