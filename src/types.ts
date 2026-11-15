@@ -13,7 +13,7 @@ export type TampermonkeyMeta = {
   include?: string | string[];
   /** 单条或多条 @grant */
   grant?: string | string[];
-  runAt?: 'document-start' | 'document-end' | 'document-idle';
+  runAt?: "document-start" | "document-end" | "document-idle";
   icon?: string;
   exclude?: string | string[];
   require?: string | string[];
@@ -30,10 +30,10 @@ export type TampermonkeyMeta = {
  * 外部资源
  */
 export type ExternalResource = {
-  /** 外部资源（JS/CSS 等），用于生成 @require/@resource */
+  /** 外部资源（CSS 等）：key 为导入路径后缀（如 `animate.css`），value 为 CDN 地址，生成 @resource */
   resources?: Record<string, string>;
-  /** 外部模块（用于 rolldown external + @require） */
-  modules?: Record<string, string>;
+  /** 外部模块（用于 rolldown external + @require），值为空时只排除、不生成 @require */
+  modules?: Record<string, string | null | undefined>;
   /** 外部全局变量映射 */
   globals?: Record<string, string>;
 };
@@ -42,7 +42,7 @@ export type ExternalResource = {
  * 油猴插件选项
  */
 export type TampermonkeyPluginOptions = {
-  /** 用户脚本入口，默认 `src/userscript.tsx`（相对 root） */
+  /** 用户脚本入口，默认 `src/main.tsx`（相对 root） */
   entry?: string;
   /** 工程根目录，默认 `process.cwd()` */
   root?: string;
@@ -61,5 +61,5 @@ export type PackageJson = {
   name: string;
   version: string;
   description?: string;
-  author?: string;
+  author?: string | { name?: string; email?: string; url?: string };
 };

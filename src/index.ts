@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { Plugin } from 'vite';
 import { TampermonkeyBuilder } from './builder';
-import { createExternalResolver, resolveMeta } from './resovler';
+import { createExternalResolver, resolveMeta } from './resolver';
 import type { TampermonkeyMeta, TampermonkeyPluginOptions } from './types';
 
 const DEFAULT_META: TampermonkeyMeta = {
@@ -36,7 +36,7 @@ export function tampermonkeyPlugin(
   const meta = resolveMeta(pkg, { ...DEFAULT_META, ...userMeta });
 
   // 创建构建器
-  const builder = new TampermonkeyBuilder(meta, options.external);
+  const builder = new TampermonkeyBuilder(meta, options.external, root);
 
   let isDev = false;
   const fileName = `user.js`;
@@ -49,10 +49,11 @@ export function tampermonkeyPlugin(
 
     /**
      * 配置
-     * @param mode 模式
+     * @param _config 用户配置
+     * @param env 环境（mode 需从这里取，用户配置里的 mode 可能为空）
      * @returns 配置
      */
-    config({ mode }) {
+    config(_config, { mode }) {
       isDev = mode === 'development';
       return {
         publicDir: false,
@@ -84,13 +85,12 @@ export function tampermonkeyPlugin(
       };
     },
     configResolved(config) {
-      outDirAbs = resolve(root, config.build.outDir);
+      outDirAbs = resolve(config.root, config.build.outDir);
     },
 
     /**
      * 拦截外部资源,防止写入到输出文件,之后自定义代码注入到用户脚本中.
-     * @param code
-     * @param id
+     * @param id 模块 id
      */
     load(id) {
       if (externalResolver.isResource(id) && !isDev) {
@@ -147,3 +147,11 @@ export function tampermonkeyPlugin(
     },
   };
 }
+
+export default tampermonkeyPlugin;
+
+export type {
+  ExternalResource,
+  TampermonkeyMeta,
+  TampermonkeyPluginOptions,
+} from './types';

@@ -1,4 +1,12 @@
+import { toArray } from './builder';
 import type { ExternalResource, PackageJson, TampermonkeyMeta } from './types';
+
+/** package.json 的 author 可能是字符串，也可能是 { name, email, url } */
+function resolveAuthor(author: PackageJson['author']) {
+  if (!author) return undefined;
+  return typeof author === 'string' ? author : author.name;
+}
+
 /**
  * 解析元数据
  * @param pkg package.json
@@ -9,35 +17,25 @@ export function resolveMeta(
   pkg: PackageJson,
   userMeta: TampermonkeyMeta,
 ): TampermonkeyMeta {
-  const grants = new Set(userMeta.grant ?? []);
-
   return {
     name: pkg.name,
     version: pkg.version,
     description: pkg.description,
-    author: pkg.author,
+    author: resolveAuthor(pkg.author),
     ...userMeta,
-    grant: Array.from(grants),
+    grant: Array.from(new Set(toArray(userMeta.grant))),
   };
 }
 
 /**
  * 创建外部资源解析器
- * @param externals 外部资源
- * @param globals 全局变量
+ * @param external 外部资源配置
  * @returns 外部资源解析器
  */
 export function createExternalResolver(external?: ExternalResource) {
-  if (!external)
-    return {
-      isModule: () => false,
-      getGlobal: () => '',
-      isResource: () => false,
-    };
-
-  const modules = Object.keys(external.modules ?? {});
-  const globals = external.globals ?? {};
-  const resources = Object.keys(external.resources ?? {});
+  const modules = Object.keys(external?.modules ?? {});
+  const globals = external?.globals ?? {};
+  const resources = Object.keys(external?.resources ?? {});
 
   return {
     isModule(id: string) {
@@ -47,8 +45,11 @@ export function createExternalResolver(external?: ExternalResource) {
     getGlobal(id: string) {
       return globals[id] ?? id.replace(/[^\w$]/g, '_');
     },
+
     isResource(id: string) {
-      return resources.some((name) => id.endsWith(name));
+      // 去掉 ?query / #hash，并统一分隔符（Windows）
+      const clean = id.split(/[?#]/)[0].replace(/\\/g, '/');
+      return resources.some((name) => clean.endsWith(name));
     },
   };
 }
